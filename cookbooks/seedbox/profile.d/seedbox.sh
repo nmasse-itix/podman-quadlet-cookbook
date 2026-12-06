@@ -30,6 +30,6 @@ seedbox-browser-rebuild() {
 # Print the command line to run on the *client* to get a browser on screen.
 seedbox-browser-command() {
     printf 'waypipe --remote-bin /etc/quadlets/seedbox/seedbox-waypipe.sh \\\n'
-    printf '        --remote-socket /run/seedbox/waypipe/wp \\\n'
+    printf '        --remote-socket /tmp/seedbox-waypipe/wp \\\n'
     printf '        --no-gpu ssh %s@%s librewolf\n' "${USER:-nicolas}" "$(hostname -f 2>/dev/null || hostname)"
 }

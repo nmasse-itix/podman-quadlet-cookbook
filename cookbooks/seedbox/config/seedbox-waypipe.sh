@@ -182,7 +182,7 @@ podman_options=(
     # socket does not help:
     #
     #   avc: denied { connectto } comm="waypipe"
-    #        path="/run/seedbox/waypipe/....sock"
+    #        path="/tmp/seedbox-waypipe/....sock"
     #        scontext=...:container_t:s0:c266,c919
     #        tcontext=...:unconfined_t:s0-s0:c0.c1023
     #        tclass=unix_stream_socket

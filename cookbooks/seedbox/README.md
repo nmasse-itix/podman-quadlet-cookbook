@@ -126,15 +126,21 @@ version):
 
 ```sh
 waypipe --remote-bin /etc/quadlets/seedbox/seedbox-waypipe.sh \
-        --remote-socket /run/seedbox/waypipe/wp \
+        --remote-socket /tmp/seedbox-waypipe/wp \
         --no-gpu \
         ssh <user>@<seedbox> librewolf
 ```
 
 `--remote-socket` is not optional in practice: by default waypipe picks a
 randomised path under `/tmp`, and the shim has to know the directory in advance
-to hand the socket to the container. `/run/seedbox/waypipe` is created by
-`tmpfiles.d` and writable by the `wheel` group.
+to hand the socket to the container. `/tmp/seedbox-waypipe` is created by
+`tmpfiles.d` with the same permissions as `/tmp` (1777).
+
+The directory has to live under `/tmp`. Since selinux-policy 45, `sshd-session`
+runs in its own domain (`sshd_session_t`), which may create a socket in a
+`tmp_t` directory but not in a `var_run_t` one: a directory under `/run` makes
+the forwarding fail with `remote port forwarding failed` on the client, and
+`unix_listener: cannot bind to path ...: Permission denied` in the sshd logs.
 
 Logged in on the seedbox, `/etc/profile.d/seedbox.sh` provides
 `seedbox-browser` (same arguments as the waypipe binary; with no argument it
@@ -183,7 +189,7 @@ the import directory the \*arr stack already watches.
 not help:
 
 ```
-avc: denied { connectto } comm="waypipe" path="/run/seedbox/waypipe/....sock"
+avc: denied { connectto } comm="waypipe" path="/tmp/seedbox-waypipe/....sock"
      scontext=...:container_t:s0:c266,c919
      tcontext=...:unconfined_t:s0-s0:c0.c1023
      tclass=unix_stream_socket
