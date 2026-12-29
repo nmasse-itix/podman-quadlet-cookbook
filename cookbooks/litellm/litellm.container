@@ -29,8 +29,9 @@ GIDMap=+65534:10000:1
 # Network configuration
 Network=host
 
-# Run in proxy mode with the provided configuration file
-Exec=--config /app/config.yaml
+# Run in proxy mode with the provided configuration file, listening on
+# loopback only: Traefik is the only client
+Exec=--config /app/config.yaml --host 127.0.0.1
 
 # Redirect the root path (/) to the Admin UI and expose the docs under /docs
 Environment=ROOT_REDIRECT_URL=/ui
