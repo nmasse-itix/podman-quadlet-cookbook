@@ -8,8 +8,9 @@ the transcode, abcde for audio CD. This cookbook runs it as a Podman Quadlet.
 
 This cookbook:
 
-- Runs the upstream image `docker.io/automaticrippingmachine/automatic-ripping-machine:latest`,
-  updated by `podman auto-update`. The manifest is multi-architecture (amd64, arm64 and arm/v7).
+- Runs the upstream image `docker.io/automaticrippingmachine/automatic-ripping-machine`, pinned to
+  the version `ARM_VERSION` of `/etc/quadlets/arm/config.env` (`2.25.0`). The manifest is
+  multi-architecture (amd64, arm64 and arm/v7).
 - Runs the container **privileged**, with host networking, as the upstream documentation requires.
 - Stores the database, the logs, the configuration and the rips as **persistent data** under
   `/var/lib/quadlets/arm`. Nothing in it is precious: a completed rip is meant to be moved out of
@@ -57,6 +58,7 @@ on arm-dependencies 1.8.0.
 
 | Path | Content |
 |------|---------|
+| `/etc/quadlets/arm/config.env` | `ARM_VERSION`, the tag of the image. Shipped by the cookbook; an operator may replace it. |
 | `/etc/quadlets/arm/arm.yaml` | Seed of the configuration file. Shipped by the cookbook; an operator may replace it before the first boot. |
 | `/etc/quadlets/arm/apprise.yaml` | Seed of the notification settings, shipped by the cookbook. |
 | `/etc/quadlets/arm/init.sh` | Copies the seeds that ARM does not have yet. |
@@ -109,12 +111,14 @@ as its `arm` user.
 
 ## Upgrades
 
-The image follows the `latest` tag, in `arm.image` and `arm.container`, and `podman auto-update`
-pulls each new build. Upstream builds `latest` from its `main` branch at each push and every night,
-so a new image does not wait for a release. A new version of ARM may upgrade its SQLite database with an Alembic
-migration: the web interface then shows a database update page. Going back to an older version
-means pinning its tag and restoring `/var/lib/quadlets/arm/home/db` from a copy taken before the
-upgrade.
+The version is `ARM_VERSION` in `/etc/quadlets/arm/config.env`, read by `arm.image` and
+`arm.container`. There is no auto-update: an upgrade is a change of that file, then a restart of
+`arm.target`. Upstream publishes each version as a tag of the same name, and rebuilds the tag of the
+current version every night from its `main` branch.
+
+A new version of ARM may upgrade its SQLite database with an Alembic migration: the web interface
+then shows a database update page. Going back to an older version means restoring
+`/var/lib/quadlets/arm/home/db` from a copy taken before the upgrade.
 
 A new version may also add keys to its `setup/arm.yaml`, which do not reach an existing
 `config/arm.yaml` (see *The seeds*).
