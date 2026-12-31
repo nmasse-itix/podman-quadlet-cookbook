@@ -1,0 +1,9 @@
+variant: fcos
+version: 1.4.0
+passwd:
+  users:
+  - name: arm
+    uid: 10037
+    gecos: Automatic Ripping Machine
+    home_dir: /var/lib/quadlets/arm
+    primary_group: itix-svc
