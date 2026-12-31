@@ -116,6 +116,13 @@ The version is `ARM_VERSION` in `/etc/quadlets/arm/config.env`, read by `arm.ima
 `arm.target`. Upstream publishes each version as a tag of the same name, and rebuilds the tag of the
 current version every night from its `main` branch.
 
+> [!WARNING]
+> A pinned tag does not pin the image. `arm.image` pulls `ARM_VERSION` at every start of the unit,
+> and `podman image pull` has no policy to skip a tag already in local storage. A reboot can
+> therefore bring a nightly rebuild of the same tag, with code from `main` that no release contains
+> yet. To pin the image itself, put a digest in `ARM_VERSION`'s place, for instance
+> `automatic-ripping-machine@sha256:...`, in both `arm.image` and `arm.container`.
+
 A new version of ARM may upgrade its SQLite database with an Alembic migration: the web interface
 then shows a database update page. Going back to an older version means restoring
 `/var/lib/quadlets/arm/home/db` from a copy taken before the upgrade.
