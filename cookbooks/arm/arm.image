@@ -14,13 +14,13 @@ PartOf=arm.target
 
 [Image]
 # Multi-architecture manifest (amd64, arm64 and arm/v7, verified 2026-12-31 on
-# 2.25.0). The tag is a full version: ARM migrates its SQLite database when a
-# new version starts on it. An upgrade is therefore something an operator
-# decides, not something auto-update does.
+# 2.25.0). Upstream builds "latest" from its main branch at each push and every
+# night (.github/workflows/publish-image.yml), and podman auto-update
+# (AutoUpdate=registry in arm.container) pulls each new build.
 #
 # THIS REFERENCE IS ALSO IN arm.container, on purpose, and the two must be
 # changed together. The reason is in the container file.
-Image=docker.io/automaticrippingmachine/automatic-ripping-machine:2.25.0
+Image=docker.io/automaticrippingmachine/automatic-ripping-machine:latest
 
 [Service]
 Restart=on-failure

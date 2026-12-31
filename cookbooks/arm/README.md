@@ -8,8 +8,8 @@ the transcode, abcde for audio CD. This cookbook runs it as a Podman Quadlet.
 
 This cookbook:
 
-- Runs the upstream image `docker.io/automaticrippingmachine/automatic-ripping-machine`, pinned to a
-  full version (`2.25.0`). The manifest is multi-architecture (amd64, arm64 and arm/v7).
+- Runs the upstream image `docker.io/automaticrippingmachine/automatic-ripping-machine:latest`,
+  updated by `podman auto-update`. The manifest is multi-architecture (amd64, arm64 and arm/v7).
 - Runs the container **privileged**, with host networking, as the upstream documentation requires.
 - Stores the database, the logs, the configuration and the rips as **persistent data** under
   `/var/lib/quadlets/arm`. Nothing in it is precious: a completed rip is meant to be moved out of
@@ -50,7 +50,8 @@ Host networking guarantees that the `systemd-udevd` of the container receives th
 kernel sends on its netlink socket. It also exposes the web interface on port 8080 of the host.
 
 The `arm` user of the container is a member of the group with GID 11, the `cdrom` group of Fedora,
-since arm-dependencies 1.7.3. The image of ARM 2.25.0 is built on arm-dependencies 1.8.0.
+since arm-dependencies 1.7.3. The image of ARM 2.25.0, the latest release on 2026-12-31, is built
+on arm-dependencies 1.8.0.
 
 ## Files
 
@@ -77,7 +78,7 @@ The cookbook seeds them itself because the container would otherwise copy its de
 The web interface, which runs as the `arm` user, could then read the settings but not save them.
 
 A new version of ARM may add keys to its `setup/arm.yaml`. They do not reach an existing
-`config/arm.yaml`: compare the two at each upgrade.
+`config/arm.yaml`: compare the two after an upgrade.
 
 ## MakeMKV key
 
@@ -108,10 +109,15 @@ as its `arm` user.
 
 ## Upgrades
 
-The tag is pinned in `arm.image` and `arm.container`, and both must change together. A new version
-of ARM may upgrade its SQLite database with an Alembic migration: the web interface then shows a
-database update page. Going back to an older version means restoring `/var/lib/quadlets/arm/home/db`
-from a copy taken before the upgrade.
+The image follows the `latest` tag, in `arm.image` and `arm.container`, and `podman auto-update`
+pulls each new build. Upstream builds `latest` from its `main` branch at each push and every night,
+so a new image does not wait for a release. A new version of ARM may upgrade its SQLite database with an Alembic
+migration: the web interface then shows a database update page. Going back to an older version
+means pinning its tag and restoring `/var/lib/quadlets/arm/home/db` from a copy taken before the
+upgrade.
+
+A new version may also add keys to its `setup/arm.yaml`, which do not reach an existing
+`config/arm.yaml` (see *The seeds*).
 
 ## Usage
 

@@ -25,7 +25,8 @@ ContainerName=arm
 # [Unit] above. Podman resolves the reference at start with --pull=missing.
 #
 # THIS REFERENCE IS ALSO IN arm.image, and the two must be changed together.
-Image=docker.io/automaticrippingmachine/automatic-ripping-machine:2.25.0
+Image=docker.io/automaticrippingmachine/automatic-ripping-machine:latest
+AutoUpdate=registry
 
 # Privileged, as the upstream documentation requires. The container runs its
 # own systemd-udevd, whose rule starts a rip on the "change" event of a drive;
