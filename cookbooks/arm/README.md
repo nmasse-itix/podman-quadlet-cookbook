@@ -23,6 +23,8 @@ It does not provide a reverse proxy, nor anything that moves the completed rips 
 
 ## Prerequisites
 
+- Podman 5.6.0 or later, for the `Policy=` key of `arm.image`. Fedora CoreOS 45 ships podman 6.2.1;
+  the quadlet generator of podman 5.4.1 rejects the unit with `unsupported key 'Policy'`.
 - The `base` cookbook (implicit dependency).
 - One or more optical drives, seen by the system as `/dev/srN` and `/dev/sgN`. In a VM, pass the
   SATA or USB controller of the drive through to the VM: MakeMKV needs to send its own SCSI
@@ -116,12 +118,10 @@ The version is `ARM_VERSION` in `/etc/quadlets/arm/config.env`, read by `arm.ima
 `arm.target`. Upstream publishes each version as a tag of the same name, and rebuilds the tag of the
 current version every night from its `main` branch.
 
-> [!WARNING]
-> A pinned tag does not pin the image. `arm.image` pulls `ARM_VERSION` at every start of the unit,
-> and `podman image pull` has no policy to skip a tag already in local storage. A reboot can
-> therefore bring a nightly rebuild of the same tag, with code from `main` that no release contains
-> yet. To pin the image itself, put a digest in `ARM_VERSION`'s place, for instance
-> `automatic-ripping-machine@sha256:...`, in both `arm.image` and `arm.container`.
+`arm.image` pulls with `Policy=missing`: podman pulls the tag only when it is not in local storage.
+A restart therefore keeps the image already pulled, and a nightly rebuild of the same tag does not
+replace it. A new `ARM_VERSION` is pulled at the next start of `arm.target`. To take a rebuild of
+the same tag, remove the image with `podman rmi`, then restart `arm.target`.
 
 A new version of ARM may upgrade its SQLite database with an Alembic migration: the web interface
 then shows a database update page. Going back to an older version means restoring
