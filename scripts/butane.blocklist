@@ -13,3 +13,4 @@
 /etc/sysconfig
 /etc/polkit-1
 /etc/polkit-1/rules.d
+/etc/modules-load.d

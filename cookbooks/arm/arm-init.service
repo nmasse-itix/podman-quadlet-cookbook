@@ -1,0 +1,23 @@
+[Unit]
+Description=Automatic Ripping Machine - Seed the configuration files on first boot
+Documentation=https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/Config-arm.yaml
+After=systemd-tmpfiles-setup.service
+
+# Only run if there are seeds to copy.
+ConditionPathExists=/etc/quadlets/arm/arm.yaml
+ConditionPathExists=/etc/quadlets/arm/apprise.yaml
+
+# Start/stop this unit when the target is started/stopped, before the service
+PartOf=arm.target
+Before=arm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+# Copy the seeds on first boot only (see init.sh). ARM owns arm.yaml and
+# apprise.yaml afterwards: its web interface writes the settings back to them.
+ExecStart=/etc/quadlets/arm/init.sh
+
+[Install]
+WantedBy=arm.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Automatic Ripping Machine Service Target
+Documentation=man:systemd.target(5)
+Requires=arm-init.service arm.service
+After=arm-init.service arm.service
+
+# Allow isolation - can stop/start this target independently
+AllowIsolate=yes
+
+[Install]
+WantedBy=multi-user.target
